@@ -1,0 +1,12 @@
+{
+  "project": "3SVK Week 1 - B2B Lead Enrichment and Automated Verification Funnel",
+  "data_type": "synthetic_demo",
+  "description": "Public certificate reference records for demonstration purposes.",
+  "certificates": [
+    {
+      "certificate_id": "CERT-004",
+      "status": "sample_only",
+      "verification_status": "not_issued"
+    }
+  ]
+}
