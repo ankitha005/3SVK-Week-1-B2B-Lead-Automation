@@ -186,35 +186,24 @@ function testCompanyKey() {
 }
 
 function checkDuplicateAdvanced(lead, existingLeads) {
+  let domainOnly = "";
 
   for (let i = 1; i < existingLeads.length; i++) {
+    const email = normalizeEmail(existingLeads[i][3]);
 
-    const row = existingLeads[i];
-
-    const existingEmail = normalizeEmail(row[3]);
-    const existingDomain = getRootDomain(existingEmail);
-
-    // Check for exact email match
-    if (
-      lead.email &&
-      existingEmail &&
-      lead.email === existingEmail
-    ) {
+    if (lead.email && email === lead.email) {
       return "Duplicate email found";
     }
 
-    // Check for matching organisation domain
-    if (
-      lead.rootDomain &&
-      existingDomain &&
-      lead.rootDomain === existingDomain
-    ) {
-      return "Possible company duplicate: matching organisation domain";
+    if (lead.rootDomain && getRootDomain(email) === lead.rootDomain) {
+      if (createCompanyKey(existingLeads[i][1]) === lead.companyKey) {
+        return "Duplicate domain + company key";
+      }
+      domainOnly = "Possible company duplicate: matching organisation domain";
     }
-
   }
 
-  return "";
+  return domainOnly;
 }
 
 function testAdvancedDuplicateCheck() {
@@ -350,7 +339,7 @@ function assignLeadTier(score, lead) {
   }
 
   // Remaining organisations
-  return "Partner_Referral";
+  return "Needs_Nurture";
 }
 
 function testLeadScoring() {
@@ -390,7 +379,7 @@ function getReviewReason(lead) {
     reasons.push("Missing organisation type");
   }
 
-  if (!lead.teamSize || Number(lead.teamSize) <= 0) {
+    if (!(Number(lead.teamSize) > 0))  {
     reasons.push("Missing or invalid team size");
   }
 
@@ -707,12 +696,26 @@ function runTestPipeline() {
       runStatus
     );
 
+        notifyWebhook({
+      runId: runId,
+      clean: cleanResults.length,
+      review: reviewResults.length
+    });
+
     Logger.log("Pipeline completed.");
     Logger.log("Run ID: " + runId);
     Logger.log("Total processed: " + (rawData.length - 1));
     Logger.log("Clean leads: " + cleanResults.length);
     Logger.log("Review needed: " + reviewResults.length);
     Logger.log("Errors: " + errorCount);
+
+    } catch (error) {
+
+    Logger.log("Pipeline failed: " + error.message);
+    logPipelineRun(
+      Utilities.getUuid(), 0, 0, 0, 1,
+      "Failed: " + error.message
+    );
 
   } finally {
 
@@ -882,4 +885,38 @@ function updateVerificationStatuses() {
 
   Logger.log("Verification statuses updated: " + statuses.length);
 
+}
+
+// Public record: no name, email, company or Lead_ID
+function toPublicCertificateRecord(row) {
+  const ref = cleanText(row[4]);
+  if (!ref || cleanText(row[5]) !== "Completed") return null;
+  return { certificate_reference: ref, status: "Completed" };
+}
+
+function testCertificateMapping() {
+  const records = getSheetData("Verification_Funnel").slice(1)
+    .map(toPublicCertificateRecord)
+    .filter(Boolean);
+  Logger.log(JSON.stringify(records, null, 2));
+}
+
+function notifyWebhook(summary) {
+  const url = PropertiesService.getScriptProperties()
+    .getProperty("WEBHOOK_URL");
+
+  if (!url) {
+    Logger.log("WEBHOOK_URL not set, skipping.");
+    return;
+  }
+
+  try {
+    withRetry(() => UrlFetchApp.fetch(url, {
+      method: "post",
+      contentType: "application/json",
+      payload: JSON.stringify(summary)
+    }));
+  } catch (error) {
+    Logger.log("Webhook failed: " + error.message);
+  }
 }
