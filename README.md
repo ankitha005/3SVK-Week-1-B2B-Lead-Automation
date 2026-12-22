@@ -1,139 +1,77 @@
 # 3SVK Week 1: B2B Lead Enrichment & Automated Verification Funnel
 
-## Project Overview
+A Google Apps Script pipeline that cleans, deduplicates, scores and routes synthetic B2B leads.
 
-This project was developed as part of the 3SVK AI Automation & Workflow Engineering Internship, Week 1.
+## How to Run
+1. Create the six sheets listed below, with their header rows.
+2. Paste `workflow.gs` into Extensions > Apps Script.
+3. Run `runTestPipeline()`.
+4. Optional: set a `WEBHOOK_URL` Script Property to send run summaries.
 
-The B2B Lead Enrichment & Automated Verification Funnel is a Google Apps Script-based automation solution designed to clean, validate, classify, and route synthetic B2B lead records. It also tracks verification progress and maintains execution logs.
-
-The objective is to reduce manual data handling, identify potential duplicate records, and organise leads for further review.
-
-## Technologies Used
-
-- Google Sheets
-- Google Apps Script
-- JavaScript
-- JSON
-- GitHub
-
-## Project Features
-
-### 1. Data Cleaning and Normalisation
-- Removes unnecessary whitespace.
-- Normalises company names and email addresses.
-- Extracts organisation domains.
-- Creates standardised company keys.
-
-### 2. Email Validation
-- Checks email format.
-- Identifies missing and invalid email addresses.
-- Flags records requiring manual review.
-
-### 3. Duplicate Detection
-- Detects exact email duplicates.
-- Identifies possible organisation duplicates using matching domains.
-- Checks incoming records against existing master records and previously processed leads.
-
-### 4. Lead Scoring and Classification
-- Calculates lead scores using predefined rules.
-- Assigns lead categories based on scoring criteria.
-
-### 5. Automated Lead Routing
-- Routes valid records to `Clean_Leads`.
-- Routes incomplete, invalid, or potentially duplicate records to `Review_Needed`.
-
-### 6. Execution Logging
-- Generates unique run IDs.
-- Records timestamps and processing counts.
-- Tracks clean records, review records, errors, and execution status.
-
-### 7. Quota Protection
-- Implements a daily execution guard.
-- Uses Google Apps Script Properties to track execution counts.
-- Applies a configurable daily limit.
-
-### 8. Retry Handling
-- Implements a reusable retry function.
-- Uses increasing delays between attempts.
-- Includes a simulated test for temporary failures.
-
-### 9. Verification Funnel
-- Tracks partner referral, workflow audit, and workshop sponsorship statuses.
-- Automatically calculates overall verification progress.
-- Keeps verification tracking separate from public certificate reference records.
-
-## Google Sheets Structure
-
+## Sheets
 | Sheet | Purpose |
 |---|---|
-| Raw_Sample_Leads | Input lead records |
-| Leads_Master | Existing records for duplicate checking |
-| Clean_Leads | Validated and accepted records |
-| Review_Needed | Records requiring manual review |
-| Run_Logs | Pipeline execution history |
-| Verification_Funnel | Verification stage tracking |
+| Raw_Sample_Leads | Input leads |
+| Leads_Master | Existing records |
+| Clean_Leads | Accepted leads |
+| Review_Needed | Leads needing manual review |
+| Run_Logs | Run history |
+| Verification_Funnel | Verification stages |
+
+## Features
+- Cleans text, validates emails and extracts organisation domains.
+- Ignores Gmail, Yahoo, Outlook and Hotmail for domain matching.
+- Flags duplicates by email, domain + company key, or domain alone.
+- Uses LockService to block overlapping runs.
+- Limits the pipeline to 50 runs a day and logs failed runs.
+- Retries the optional webhook up to 3 times with exponential backoff.
+- Maps completed records to a public format without name, email, company or Lead_ID.
+
+## Scoring (0-100)
+| Factor | Points |
+|---|---|
+| Organisation | EdTech/College 40, MSME/SaaS 35, Training 30 |
+| Team size | 50+: 30, 20-49: 20, 5-19: 10 |
+| Automation readiness | High 30, Medium 20, Low 10 |
+
+## Tiers
+- EdTech/College: Partner_Referral
+- Training/Workshop: Workshop_Sponsor
+- Others scoring 70+: Workflow_Audit
+- Others below 70: Needs_Nurture
+
+## Test Results
+| Metric | Result |
+|---|---:|
+| Records processed | 20 |
+| Clean leads | 11 |
+| Review needed | 9 |
+| Processing errors | 0 |
+
+Also tested: certificate mapping, the domain + company key rule, and failure logging (by setting the daily limit to 0).
+
+## Limitations
+- Scoring is rule-based, with no external enrichment API.
+- No live webhook was connected. Retry logic was tested with a simulated failure.
+- All data is synthetic. `certificates.json` holds a sample record only, not an issued certificate.
+
+
+## Privacy
+- Uses only synthetic data, with no scraping.
+- Public certificate records are kept separate from lead details.
 
 ## Repository Structure
-
 ```text
-3SVK-Week-1-B2B-Lead-Automation/
-│
 ├── workflow.gs
 ├── README.md
 ├── certificates.json
 ├── Summary_Notes.md
-│
 ├── documentation/
 │   ├── Workflow_Overview.md
 │   └── Test_Results.md
-│
 └── templates/
     └── Outreach_Pitch_Brief.md
 ```
 
-## Test Results
-
-The sample pipeline was tested using 19 synthetic lead records.
-
-| Metric | Result |
-|---|---:|
-| Total records processed | 19 |
-| Clean leads | 11 |
-| Records requiring review | 8 |
-| Processing errors | 0 |
-
-Additional tests covered:
-
-- Email validation.
-- Duplicate detection.
-- Company key generation.
-- Lead scoring and classification.
-- Verification status updates.
-- Execution logging.
-- Daily quota protection.
-- Retry handling using simulated failures.
-
-## Privacy and Data Handling
-
-- Uses synthetic demonstration data.
-- Avoids including personal contact information in public certificate records.
-- Keeps verification tracking separate from certificate reference data.
-- Does not rely on gated scraping or unauthorised data collection.
-
-## Limitations
-
-- Lead enrichment currently uses predefined rules rather than external enrichment APIs.
-- Retry handling has been tested using simulated failures and is not yet connected to an external service.
-- Certificate references in the demonstration dataset do not represent genuinely issued certificates.
-- Matching organisation domains are flagged for manual review rather than automatically rejected.
-
-## Project Status
-
-Week 1 implementation and initial testing completed.
-
 ## Internship
-
-**Organisation:** 3SVK  
-**Internship Domain:** AI Automation & Workflow Engineering  
-**Project:** B2B Lead Enrichment & Automated Verification Funnel  
-**Week:** 1
+3SVK, AI Automation & Workflow Engineering, Week 1
