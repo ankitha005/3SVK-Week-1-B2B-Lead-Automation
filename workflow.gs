@@ -137,6 +137,7 @@ function testCompanyKey() {
 
 }
 
+// Flags matches by email, domain + company key, or domain
 function checkDuplicateAdvanced(lead, existingLeads) {
   let domainOnly = "";
 
@@ -528,6 +529,7 @@ function runTestPipeline() {
   try {
 
     // Check daily execution quota
+    // Stops the pipeline after 50 runs a day
     checkDailyQuota();
 
     const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -707,7 +709,7 @@ function checkDailyQuota() {
 
 }
 
-
+// Retries a failing call with exponential backoff
 function withRetry(operation, maxAttempts = 3) {
 
   let lastError;
@@ -827,6 +829,7 @@ function testCertificateMapping() {
   Logger.log(JSON.stringify(records, null, 2));
 }
 
+// Sends a run summary if WEBHOOK_URL is set
 function notifyWebhook(summary) {
   const url = PropertiesService.getScriptProperties()
     .getProperty("WEBHOOK_URL");
