@@ -1,3 +1,9 @@
+/**
+ * 3SVK Week 1: B2B lead cleaning, deduplication, scoring and routing.
+ * Main runner: runTestPipeline()
+ * Optional Script Property: WEBHOOK_URL
+ */
+
 function getSheetData(sheetName) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sheet = ss.getSheetByName(sheetName);
@@ -51,7 +57,9 @@ function getRootDomain(email) {
 
   if (freeEmailDomains.includes(domain)) return "";
 
-  return domain;
+    const parts = domain.split(".");
+  const keep = /\.(co|ac|edu|org|net|gov)\.in$/.test(domain) ? 3 : 2;
+  return parts.slice(-keep).join(".");
 }
 
 function testCleaning() {
@@ -106,62 +114,6 @@ function processRawLeads() {
 
 }
 
-function checkDuplicate(lead, existingLeads) {
-
-  for (let i = 1; i < existingLeads.length; i++) {
-
-    const row = existingLeads[i];
-
-    const existingEmail = normalizeEmail(row[3]);
-    const existingCompany = normalizeName(row[1]);
-    const existingDomain = getRootDomain(existingEmail);
-
-    // Check for matching email
-    if (lead.email && existingEmail && existingEmail === lead.email) {
-      return "Duplicate email found";
-    }
-
-    // Check for matching company and domain
-    if (
-      lead.rootDomain &&
-      existingDomain &&
-      lead.rootDomain === existingDomain &&
-      lead.companyName === existingCompany
-    ) {
-      return "Possible company duplicate";
-    }
-  }
-
-  return "";
-}
-
-function testDuplicateCheck() {
-
-  const rawData = getSheetData("Raw_Sample_Leads");
-  const masterData = getSheetData("Leads_Master");
-
-  // Find the Zentrix record in raw data
-  const row = rawData.find((r, index) =>
-    index > 0 && normalizeEmail(r[3]) === "deepak.nair@zentrixfinops.com"
-  );
-
-  if (!row) {
-    Logger.log("Test record not found");
-    return;
-  }
-
-  const lead = {
-    leadId: cleanText(row[0]),
-    companyName: normalizeName(row[1]),
-    email: normalizeEmail(row[3]),
-    rootDomain: getRootDomain(normalizeEmail(row[3]))
-  };
-
-  const result = checkDuplicate(lead, masterData);
-
-  Logger.log("Company: " + lead.companyName);
-  Logger.log("Duplicate status: " + (result || "No duplicate found"));
-}
 
 function createCompanyKey(companyName) {
 
@@ -563,32 +515,6 @@ function clearOutputSheets() {
 
 }
 
-function writeProcessedLead(result) {
-
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-
-  if (result.status === "Clean_Lead") {
-
-    const sheet = ss.getSheetByName("Clean_Leads");
-    const row = leadToSheetRow(result.lead);
-
-    sheet.appendRow(row);
-
-  } 
-  else if (result.status === "Review_Needed") {
-
-    const sheet = ss.getSheetByName("Review_Needed");
-    const row = leadToReviewRow(
-      result.lead,
-      result.reason
-    );
-
-    sheet.appendRow(row);
-
-  }
-
-}
-
 
 function runTestPipeline() {
 
@@ -891,7 +817,7 @@ function updateVerificationStatuses() {
 function toPublicCertificateRecord(row) {
   const ref = cleanText(row[4]);
   if (!ref || cleanText(row[5]) !== "Completed") return null;
-  return { certificate_reference: ref, status: "Completed" };
+  return { certificate_id: ref, status: "sample_only", verification_status: "not_issued" };
 }
 
 function testCertificateMapping() {
