@@ -58,7 +58,7 @@ function getRootDomain(email) {
   if (freeEmailDomains.includes(domain)) return "";
 
     const parts = domain.split(".");
-  const keep = /\.(co|ac|edu|org|net|gov)\.in$/.test(domain) ? 3 : 2;
+    const keep = /\.(co|ac|edu|org|net|gov)\.(in|uk|au)$/.test(domain) ? 3 : 2;
   return parts.slice(-keep).join(".");
 }
 
