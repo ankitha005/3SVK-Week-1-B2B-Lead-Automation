@@ -1,24 +1,19 @@
 # Outreach & Pitch Brief Template
 
-## Purpose
-This template is designed to organise potential B2B outreach opportunities using synthetic demonstration data.
+Research and copy templates only, using synthetic data. No cold calling or commission targets.
 
-| Lead ID | Organisation | Organisation Type | Identified Need | Proposed Solution | Outreach Objective | Suggested Next Step |
-|---|---|---|---|---|---|---|
-| L-101 | Nexacloud Systems | SaaS | Workflow inefficiencies | Workflow automation audit | Explore automation opportunities | Schedule introductory discussion |
-| L-102 | Vanguard Tech | Education Technology | Manual data handling | Data validation workflow | Understand operational requirements | Share a brief solution overview |
-| L-104 | BluePeak Solutions | IT Services | Repetitive operational tasks | Process automation assessment | Identify suitable automation areas | Arrange a discovery meeting |
-| L-105 | GreenGrid Innovations | Technology | Data processing challenges | Automated data pipeline | Explore potential collaboration | Share a technical overview |
-| L-106 | BrightPath Digital | Digital Services | Lead management challenges | B2B lead management workflow | Discuss workflow improvement | Request a requirements discussion |
+| Lead ID | Organisation | Angle | Possible Need | Value Proposition | Suggested Next Step |
+|---|---|---|---|---|---|
+| L-101 | Nexacloud Systems | Workflow audit | Sales operations automation | Find repetitive steps and prioritise what to automate | Share an audit checklist |
+| L-102 | Vanguard Institute Of Technology | Technical workshop | Campus AI automation skills | Hands-on workshop building real automation workflows | Share a workshop outline |
+| L-104 | Brightspark Edutech Pvt Ltd | Partner referral | Academic collaboration | Connect partner colleges with practical automation learning | Send a partnership overview |
+| L-105 | Apex Training & Skills Hub | Ecosystem sponsorship | Co-sponsoring a 2-day workshop | Shared visibility with learners through a co-hosted event | Share sponsorship options |
+| L-108 | Kiran Logistics & Supply | Workflow audit | Invoice and dispatch sheet automation | Reduce manual entry and tracking errors | Request a sample blank sheet format |
 
-## Outreach Guidelines
-
-1. Personalise communication based on publicly available organisation-level information.
-2. Keep the initial message concise and professional.
-3. Explain the potential business value clearly.
-4. Avoid making unsupported claims about an organisation's needs.
-5. Record outreach progress separately from lead verification status.
+## Guidelines
+1. Keep messages short and professional.
+2. Use only public, organisation-level information.
+3. Do not claim an organisation has a problem without confirming it.
 
 ## Privacy Note
-
-All entries above are synthetic examples created for demonstration purposes. They do not represent verified organisations or actual outreach activities.
+All entries are synthetic examples. No real outreach has taken place.
