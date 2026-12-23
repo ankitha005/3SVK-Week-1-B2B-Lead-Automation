@@ -1,95 +1,58 @@
 # Test Results
 
 ## 1. Testing Overview
-
-The Week 1 B2B Lead Enrichment & Automated Verification Funnel was tested using synthetic demonstration records in Google Sheets.
-
-Testing covered spreadsheet access, data cleaning, validation, duplicate detection, routing, execution logging, quota protection, retry handling and verification status updates.
+The pipeline was tested in Google Sheets using synthetic records.
 
 ## 2. Test Dataset
-
 | Dataset | Records |
 |---|---:|
-| Raw_Sample_Leads | 19 |
+| Raw_Sample_Leads | 20 |
 | Leads_Master | 2 |
 
 ## 3. Pipeline Execution Results
-
 | Metric | Result |
 |---|---:|
-| Total records processed | 19 |
+| Total records processed | 20 |
 | Clean leads | 11 |
-| Review needed | 8 |
+| Review needed | 9 |
 | Processing errors | 0 |
 
-## 4. Edge Case Testing
-
-The following cases were included in the synthetic dataset:
-
-| Test Case | Expected Handling |
+## 4. Edge Cases in the Dataset
+| Test Case | Handling |
 |---|---|
-| Duplicate email | Route to Review_Needed |
-| Missing email | Route to Review_Needed |
-| Missing company name | Route to Review_Needed |
-| Invalid email format | Route to Review_Needed |
-| Matching organisation domain | Flag for manual review |
-| Inconsistent capitalisation | Normalise text |
-| Extra whitespace | Remove unnecessary whitespace |
-| Free email provider | Apply configured validation rules |
+| Duplicate email | Review_Needed |
+| Missing email | Review_Needed |
+| Missing company name | Review_Needed |
+| Invalid email format | Review_Needed |
+| Matching organisation domain | Review_Needed |
+| Matching domain and company key | Review_Needed |
+| Inconsistent capitalisation and extra spaces | Normalised |
+| Free email provider | Ignored for domain matching |
 
 ## 5. Reliability Testing
 
 ### Daily Quota Guard
-- Configured application-level daily limit: 50 runs.
-- Tested successfully.
-- Execution log displayed quota usage.
+- Daily limit: 50 runs.
+- Temporarily set to 0 to test blocking. The failure was caught and logged, then the limit was restored.
 
 ### Retry Handling
-- Maximum attempts: 3.
-- First two attempts used simulated temporary failures.
-- Third attempt succeeded.
-- Exponential backoff was verified.
-
-Note: Retry handling was tested independently using simulated failures. It is not currently connected to an external API.
+- Two simulated failures, then success on the third attempt.
+- No live webhook or external API was connected.
 
 ## 6. Execution Logging
+`Run_Logs` records the timestamp, run ID, processed, clean, review and error counts, and run status.
 
-The `Run_Logs` sheet was checked after pipeline execution.
+## 7. Verification Funnel
+- `updateVerificationStatuses()` updated 5 records.
+- `testCertificateMapping()` returned one completed sample record (CERT-004), with no name, email, company or Lead_ID.
 
-The log successfully recorded:
-- Timestamp
-- Unique Run ID
-- Records processed
-- Clean count
-- Review count
-- Error count
-- Run status
-
-## 7. Verification Funnel Testing
-
-The `updateVerificationStatuses()` function was executed successfully.
-
-- Records updated: 5
-- Completed, In Progress and Not Started statuses were checked.
-- Overall status was updated based on the three verification activities.
-
-## 8. Final Test Summary
-
+## 8. Summary
 | Component | Result |
 |---|---|
-| Spreadsheet access | Passed |
-| Data cleaning | Passed |
-| Email validation | Passed |
+| Data cleaning and email validation | Passed |
 | Duplicate detection | Passed |
-| Lead routing | Passed |
-| Lead scoring | Tested |
-| Execution logging | Passed |
+| Lead scoring and routing | Passed |
+| Execution and failure logging | Passed |
 | Daily quota guard | Passed |
 | Retry handling | Passed (simulated) |
-| Verification status update | Passed |
-
-## 9. Conclusion
-
-The pipeline successfully processed all 19 synthetic input records, routing 11 to the clean output and 8 for review, with zero processing errors in the recorded test run.
-
-The tests demonstrate the core functionality of the Week 1 automation workflow. External enrichment and live API integration remain outside the current implementation scope.
+| Verification status and certificate mapping | Passed |
