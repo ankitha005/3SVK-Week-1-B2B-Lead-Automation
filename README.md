@@ -73,5 +73,8 @@ Also tested: certificate mapping, the domain + company key rule, and failure log
     └── Outreach_Pitch_Brief.md
 ```
 
+## Test Sheet
+https://docs.google.com/spreadsheets/d/1VQttYz3_bmat4a_yYGfsN3xHpHlcF86G6lfqLmgtwcI/edit?usp=sharing
+
 ## Internship
 3SVK, AI Automation & Workflow Engineering, Week 1
